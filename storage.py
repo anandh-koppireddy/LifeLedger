@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 from models.task import Task, TaskList
+from models.goal import Goal, GoalBoard
 
 DATA_DIR = Path("data")
 TASKS_FILE = DATA_DIR/"tasks.json"
+GOALS_FILE =  DATA_DIR/"goals.json"
 
 def load_tasks(filepath:Path = TASKS_FILE)->tuple[TaskList,int]:
     """Load Tasks and the next ID counter from JSON.
@@ -41,4 +43,36 @@ def save_tasks(
     }
 
     with open(filepath,"w",encoding="utf-8")as f:
+        json.dump(payload,f,indent=2)
+
+def load_goals(filepath: Path = GOALS_FILE)-> tuple[GoalBoard,int]:
+    board = GoalBoard()
+
+    if not filepath.exists():
+        return board,1
+
+    try:
+        with open(filepath,"r",encoding="utf-8") as f:
+            data = json.load(f)
+    except (json.JSONDecodeError,OSError):
+        return board,1
+
+    for item in data.get("goals",[]):
+        board.add_goal(Goal.from_dict(item))
+
+    next_goal_num = data.get("next_goal_num",1)
+    return board, next_goal_num
+
+def save_goals(
+        board:GoalBoard,
+        next_goal_num:int,
+        filepath: Path = GOALS_FILE,
+)->None:
+    filepath.parent.mkdir(parents=True,exist_ok=True)
+    payload = {
+        "next_goal_num":next_goal_num,
+        "goals":[goal.to_dict() for goal in board.to_list()],
+    }
+
+    with open(filepath,"w",encoding="utf-8") as f:
         json.dump(payload,f,indent=2)
