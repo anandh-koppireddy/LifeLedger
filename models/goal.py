@@ -101,8 +101,8 @@ class GoalList:
             prev = currcurr = curr.next
         return None
 
-    def tp_list(self)->list[Goal]:
-        goals:list[Goal]
+    def to_list(self)->list[Goal]:
+        goals:list[Goal] = []
         curr = self.head.next
         while curr is not None:
             if curr.goal is not None:
